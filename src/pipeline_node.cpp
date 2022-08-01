@@ -5,6 +5,20 @@ namespace stardos {
 
 using namespace std::placeholders;
 
+bool extract_pipeline_config(
+        Json::Value& config_in,
+        std::string& input_topic,
+        Json::Value& config_out
+) {
+        if (!config_in.isObject() || !config_in["input"].isString() || !config_in["config"].isObject()) {
+                return false;
+        }
+
+        input_topic = config_in["input"].asString();
+        config_out = config_in["config"];
+        return true;
+}
+
 PipelineNode::PipelineNode(const std::string& input_topic) {
         data_subscription = this->create_subscription<SensorData>(
                 input_topic,

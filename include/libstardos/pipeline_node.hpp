@@ -7,6 +7,12 @@
 
 namespace stardos {
 
+bool extract_pipeline_config(
+        Json::Value& config_in,
+        std::string& input_topic,
+        Json::Value& config_out
+);
+
 class PipelineNode: public virtual Node {
 public:
         PipelineNode(const std::string& input_topic);
