@@ -9,8 +9,11 @@ Node::Node(
         const Json::Value& config
 ): rclcpp::Node(name),
         name(name),
-        config(config)
+        config(config),
+        state(0)
 {
+        RCLCPP_INFO(get_logger(), "Initializing STARDOS heartbeat publisher");
+
         heartbeat_publisher = this->create_publisher<NodeHeartbeat>(
                 "heartbeat",
                 10

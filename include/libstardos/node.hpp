@@ -24,10 +24,11 @@ protected:
         // Configuration JSON
         Json::Value config;
 
-        uint8_t  state;
+        int8_t  state;
         uint16_t errors;
         uint16_t requests, failures;
 
+        std::mutex state_mutex;
 private:
         // Publishes heartbeats every second
         rclcpp::TimerBase::SharedPtr heartbeat_timer;

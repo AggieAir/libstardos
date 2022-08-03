@@ -18,6 +18,8 @@ public:
         PipelineNode(const std::string& input_topic);
 
 protected:
+        std::string data_out_path;
+
         rclcpp::Subscription<SensorData>::SharedPtr data_subscription;
         rclcpp::Publisher<SensorData>::SharedPtr data_publisher;
 
