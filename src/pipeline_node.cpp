@@ -37,6 +37,10 @@ PipelineNode::PipelineNode(const std::string& input_topic) {
                 "data",
                 10
         );
+
+        if (!config["delete"].isBool()) {
+                delete_images = config["delete_images"].asBool();
+        }
 }
 
 }
