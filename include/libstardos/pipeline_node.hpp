@@ -23,6 +23,8 @@ protected:
         rclcpp::Subscription<SensorData>::SharedPtr data_subscription;
         rclcpp::Publisher<SensorData>::SharedPtr data_publisher;
 
+        bool delete_images = true;
+
         virtual void sensor_data_received_callback(SensorData::SharedPtr msg) = 0;
 };
 
