@@ -31,6 +31,7 @@ include_directories(include/libstardos)
 add_library(stardos
         src/node.cpp
         src/pipeline_node.cpp
+        src/producer_node.cpp
         src/stardos_states.cpp)
 
 ament_target_dependencies(stardos
