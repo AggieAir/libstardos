@@ -25,7 +25,7 @@ protected:
         Json::Value config;
 
         int8_t  state;
-        uint16_t errors;
+        uint32_t errors;
         uint16_t requests, failures;
 
         std::mutex state_mutex;

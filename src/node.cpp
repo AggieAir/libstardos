@@ -28,9 +28,12 @@ Node::Node(
 void Node::heartbeat_callback() {
         NodeHeartbeat hb;
         hb.state    = state;
-        hb.errors   = errors;
         hb.requests = requests;
         hb.failures = failures;
+
+        hb.errors[0] |= errors & 0x0000FF;
+        hb.errors[1] |= errors & 0x00FF00;
+        hb.errors[2] |= errors & 0xFF0000;
 
         this->heartbeat_publisher->publish(hb);
 }
