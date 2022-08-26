@@ -13,6 +13,8 @@ using namespace stardos_interfaces::msg;
 
 class Node : public rclcpp::Node {
 public:
+	// Constructer to initialize node with ROS node name `name` and
+	// STARDOS config dictionary `config`
         Node(
                 const std::string& name,
                 const Json::Value& config
@@ -23,18 +25,30 @@ protected:
         std::string name;
         // Configuration JSON
         Json::Value config;
-
-        int8_t  state;
-        uint32_t errors;
-        uint16_t requests, failures;
-
+	// Node heartbeat to publish
+	NodeHeartbeat heartbeat;
+	// Mutex that guards `heartbeat.state`
+	// Relevant for multithreaded nodes so that you can check to make sure
+	// that only one thread is working at a time.
+	//
+	// Example usage:
+	//
+	// ```
+	// std::lock_guard lock(this->state_mutex);
+	// if (heartbeat.state == RUNNING_STATE) {
+	// 	// error: fulfilling two requests at once
+	// } else {
+	// 	heartbeat.state = RUNNING_STATE;
+	// 	// do stuff
+	// }
+	// ```
         std::mutex state_mutex;
 private:
         // Publishes heartbeats every second
         rclcpp::TimerBase::SharedPtr heartbeat_timer;
-
+	// The publisher that publishes heartbeats
         rclcpp::Publisher<NodeHeartbeat>::SharedPtr heartbeat_publisher;
-
+	// The function that publishes heartbeats
         void heartbeat_callback();
 };
 
