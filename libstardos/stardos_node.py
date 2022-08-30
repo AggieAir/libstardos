@@ -22,5 +22,5 @@ class StardosNode(Node):
 		self.heartbeat_timer = self.create_timer(self.heartbeat_cadence, self.heartbeat_callback)
 
 	def heartbeat_callback(self):
-		self.get_logger().debug(f'sending default heartbeat message {self.heartbeat_message}')
+		self.get_logger().debug(f'sending heartbeat message {self.heartbeat_message}')
 		self.heartbeat_pub.publish(self.heartbeat_message)

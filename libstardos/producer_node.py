@@ -15,7 +15,7 @@ class ProducerNode(StardosNode):
 		super().__init__(name)
 		self.data_out_path = Path("/opt/stardos/tmp" + self.get_namespace())
 
-		os.makedirs(self.data_out_path, 0o755, True)
+		os.makedirs(self.data_out_path, 0o777, True)
 		
 		capture_group = dirname(dirname(self.get_namespace()))
 
