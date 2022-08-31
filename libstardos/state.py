@@ -1,8 +1,9 @@
 import enum
 
 class StateEnum(enum.IntEnum):
-	RUNNING_STATE = 10
-	READY_STATE_GENERIC = 11
+	PRIMARY_OPERATION = 10
+	SECONDARY_OPERATION = 11
+	READY_STATE_GENERIC = 12
 
 def is_error_state(state: int) -> bool:
 	return state <= -1
