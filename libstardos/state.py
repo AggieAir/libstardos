@@ -12,7 +12,7 @@ def is_initialization_state(state: int) -> bool:
 	return 0 <= state <= 9
 
 def is_running_state(state: int) -> bool:
-	return state == 10
+	return state == 10 or state == 11
 
 def is_ready_state(state: int) -> bool:
-	return state >= 11
+	return state >= 12

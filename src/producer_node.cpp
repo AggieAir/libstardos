@@ -62,7 +62,7 @@ void ProducerNode::work_function() {
 void ProducerNode::capture_request(Control::SharedPtr msg) {
 	std::lock_guard lock(this->state_mutex);
 	this->heartbeat.requests++;
-	if (is_ready_state(this->heartbeat.state)) {
+	if (!is_running_state(this->heartbeat.state)) {
 		// Should only be unlocked if the work thread is not running
 		std::lock_guard lock2(this->control_message_mutex);
 		buffered_control_message = msg;

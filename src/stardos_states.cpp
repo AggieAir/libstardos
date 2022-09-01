@@ -13,11 +13,11 @@ bool is_initialization_state(int8_t state) {
 }
 
 bool is_running_state(int8_t state) {
-        return state == 10;
+        return state == 10 or state == 11;
 }
 
 bool is_ready_state(int8_t state) {
-        return state >= 11;
+        return state >= 12;
 }
 
 }
