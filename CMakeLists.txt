@@ -39,6 +39,11 @@ ament_target_dependencies(stardos
         stardos_interfaces
         jsoncpp)
 
+add_executable(dummy_node
+	src/dummy_node.cpp)
+
+target_link_libraries(dummy_node stardos jsoncpp_lib)
+
 ament_export_targets(stardos HAS_LIBRARY_TARGET)
 ament_export_dependencies(rclcpp stardos_interfaces)
 
@@ -55,6 +60,8 @@ install(
         RUNTIME DESTINATION bin
         INCLUDES DESTINATION include
 )
+
+install(TARGETS dummy_node DESTINATION lib/${PROJECT_NAME})
 
 # install python executables
 install(PROGRAMS
