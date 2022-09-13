@@ -17,14 +17,10 @@ endif()
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
-find_package(ament_cmake_python REQUIRED)
 find_package(rclcpp REQUIRED)
-find_package(rclpy REQUIRED)
 find_package(stardos_interfaces REQUIRED)
 find_package(jsoncpp REQUIRED)
 
-# install python module for this package
-ament_python_install_package(${PROJECT_NAME})
 
 include_directories(include/libstardos)
 
@@ -62,12 +58,6 @@ install(
 )
 
 install(TARGETS dummy_node DESTINATION lib/${PROJECT_NAME})
-
-# install python executables
-install(PROGRAMS
-	${PROJECT_NAME}/stardos_node.py
-	DESTINATION lib/${PROJECT_NAME}
-)
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
