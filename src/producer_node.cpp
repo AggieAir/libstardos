@@ -50,24 +50,25 @@ void ProducerNode::publish_sensor_data(
 }
 
 void ProducerNode::work_function() {
+	std::unique_lock ulock(control_message_mutex);
+
 	while (true) {
-		std::lock_guard lock(this->control_message_mutex);
-		if (buffered_control_message) {
-			capture(buffered_control_message);
-			buffered_control_message = NULL;
-		} else {
-			std::this_thread::sleep_for(std::chrono::milliseconds(1));
-		}
+		cv.wait(ulock, [this]{ return this->buffered_control_message != NULL; });
+		capture(buffered_control_message);
+		RCLCPP_INFO(this->get_logger(), "Completed capture");
+		buffered_control_message = NULL;
 	}
 }
 
 void ProducerNode::capture_request(Control::SharedPtr msg) {
+	RCLCPP_INFO(this->get_logger(), "Got capture request (options='%s')", msg->options.c_str());
 	std::lock_guard lock(this->state_mutex);
 	this->heartbeat.requests++;
 	if (!is_running_state(this->heartbeat.state)) {
 		// Should only be unlocked if the work thread is not running
 		std::lock_guard lock2(this->control_message_mutex);
 		buffered_control_message = msg;
+		cv.notify_one();
 	} else {
 		RCLCPP_ERROR(this->get_logger(), "Unready to take capture");
 		this->heartbeat.failures++;

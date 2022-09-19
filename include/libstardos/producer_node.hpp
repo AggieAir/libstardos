@@ -41,6 +41,7 @@ private:
 	std::thread work_thread;
 	// Controls access to buffered_control_message
 	std::mutex control_message_mutex;
+	std::condition_variable cv;
 	// A control message that we keep until we need to run computations
 	Control::SharedPtr buffered_control_message;
 	// This function is run in a thread, and does all of the actual
