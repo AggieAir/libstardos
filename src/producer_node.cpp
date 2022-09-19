@@ -16,6 +16,8 @@ ProducerNode::ProducerNode():
 {
         sensor_data_publisher = this->create_publisher<SensorData>("data", 10);
 
+	std::filesystem::create_directories(std::string("/opt/stardos/tmp") + this->get_namespace());
+
         std::filesystem::path path(this->get_namespace());
         std::string group_nspace = path.parent_path().parent_path().c_str();
 
