@@ -20,6 +20,8 @@ public:
                 const Json::Value& config
         );
 
+	static Node* get_instance();
+
 protected:
         // ROS node name
         std::string name;
@@ -50,6 +52,8 @@ private:
         rclcpp::Publisher<NodeHeartbeat>::SharedPtr heartbeat_publisher;
 	// The function that publishes heartbeats
         void heartbeat_callback();
+
+	static Node* instance;
 };
 
 }

@@ -41,9 +41,13 @@ private:
 	std::thread work_thread;
 	// Controls access to buffered_control_message
 	std::mutex control_message_mutex;
+	// Notifies the work thread once we're ready
 	std::condition_variable cv;
+	// Whether or not we should exit the work thread
+	bool thread_exit;
 	// A control message that we keep until we need to run computations
 	Control::SharedPtr buffered_control_message;
+
 	// This function is run in a thread, and does all of the actual
 	// processing. It needs to be in its own thread so that we can refuse
 	// any requests that come in while we're still working.
@@ -54,6 +58,10 @@ private:
 	// This function is called every time we get a Control message on the
 	// namespace's capture node.
 	void capture_request(Control::SharedPtr msg);
+	// Handle a SIGTERM
+	void handle_sigterm();
+
+	static void handle_sigterm(int signal);
 };
 
 }

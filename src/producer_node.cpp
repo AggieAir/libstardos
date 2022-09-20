@@ -26,6 +26,9 @@ ProducerNode::ProducerNode():
                 10,
                 std::bind(&ProducerNode::capture_request, this, _1)
         );
+
+	signal(SIGTERM, &ProducerNode::handle_sigterm);
+	signal(SIGINT, &ProducerNode::handle_sigterm);
 }
 
 void ProducerNode::publish_sensor_data(
@@ -53,7 +56,14 @@ void ProducerNode::work_function() {
 	std::unique_lock ulock(control_message_mutex);
 
 	while (true) {
-		cv.wait(ulock, [this]{ return this->buffered_control_message != NULL; });
+		cv.wait(ulock, [this]{
+			return this->buffered_control_message != NULL || thread_exit;
+		});
+
+		if (thread_exit) {
+			return;
+		}
+
 		capture(buffered_control_message);
 		RCLCPP_INFO(this->get_logger(), "Completed capture");
 		buffered_control_message = NULL;
@@ -73,6 +83,17 @@ void ProducerNode::capture_request(Control::SharedPtr msg) {
 		RCLCPP_ERROR(this->get_logger(), "Unready to take capture");
 		this->heartbeat.failures++;
 	}
+}
+
+void ProducerNode::handle_sigterm() {
+	thread_exit = true;
+	cv.notify_one();
+
+	rclcpp::shutdown();
+}
+
+void ProducerNode::handle_sigterm(int) {
+	dynamic_cast<ProducerNode*>(ProducerNode::get_instance())->handle_sigterm();
 }
 
 }

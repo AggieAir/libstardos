@@ -4,6 +4,8 @@
 
 namespace stardos {
 
+Node* Node::instance = NULL;
+
 Node::Node(
         const std::string& name,
         const Json::Value& config
@@ -22,6 +24,12 @@ Node::Node(
                 std::chrono::seconds(1),
                 std::bind(&Node::heartbeat_callback, this)
         );
+
+	instance = this;
+}
+
+Node* Node::get_instance() {
+	return Node::instance;
 }
 
 void Node::heartbeat_callback() {
