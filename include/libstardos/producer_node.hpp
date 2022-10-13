@@ -44,7 +44,7 @@ private:
 	// Notifies the work thread once we're ready
 	std::condition_variable cv;
 	// Whether or not we should exit the work thread
-	bool thread_exit;
+	std::atomic<bool> thread_exit;
 	// A control message that we keep until we need to run computations
 	Control::SharedPtr buffered_control_message;
 

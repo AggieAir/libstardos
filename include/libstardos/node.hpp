@@ -29,6 +29,7 @@ protected:
         Json::Value config;
 	// Node heartbeat to publish
 	NodeHeartbeat heartbeat;
+
 	// Mutex that guards `heartbeat.state`
 	// Relevant for multithreaded nodes so that you can check to make sure
 	// that only one thread is working at a time.

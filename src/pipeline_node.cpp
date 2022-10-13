@@ -1,6 +1,8 @@
-#include "pipeline_node.hpp"
 #include <functional>
 #include <filesystem>
+
+#include "pipeline_node.hpp"
+#include "stardos_states.hpp"
 
 namespace stardos {
 
@@ -26,17 +28,83 @@ PipelineNode::PipelineNode(const std::string& input_topic) {
 
         std::filesystem::create_directories(data_out_path);
 
+	sem_init(&work_queue_sem, 0, 0);
+
         RCLCPP_INFO(get_logger(), "Creating STARDOS pipeline data pub/sub");
         data_subscription = this->create_subscription<SensorData>(
                 input_topic,
                 10,
-                std::bind(&PipelineNode::sensor_data_received_callback, this, _1)
+                std::bind(&PipelineNode::processing_request_received_callback, this, _1)
         );
 
         data_publisher = this->create_publisher<SensorData>(
                 "data",
                 10
         );
+
+	signal(SIGTERM, &PipelineNode::handle_sigterm);
+	signal(SIGINT, &PipelineNode::handle_sigterm);
+
+	work_thread = std::thread(&PipelineNode::work_function, this);
+}
+
+void PipelineNode::work_function() {
+	while (true) {
+		sem_wait(&work_queue_sem);
+
+		if (thread_exit) {
+			return;
+		}
+
+		SensorData::SharedPtr data;
+		{
+			std::lock_guard lock(work_queue_mutex);
+			data = work_queue.front();
+			work_queue.pop_front();
+		}
+
+		{
+			using namespace std::chrono;
+
+			auto before_time = system_clock::now().time_since_epoch();
+			process(data);
+			auto after_time = system_clock::now().time_since_epoch();
+
+			long performance = duration_cast<milliseconds>(after_time - before_time).count();
+
+			std::lock_guard lock(state_mutex);
+			this->heartbeat.performance = performance;
+
+			std::lock_guard lock2(work_queue_mutex);
+			this->heartbeat.queue_length = work_queue.size();
+		}
+
+		RCLCPP_INFO(this->get_logger(), "Finished processing");
+	}
+}
+
+void PipelineNode::processing_request_received_callback(SensorData::SharedPtr msg) {
+	RCLCPP_INFO(this->get_logger(), "Got processing request");
+	{
+		std::lock_guard lock(this->state_mutex);
+		this->heartbeat.requests++;
+		std::lock_guard lock2(this->work_queue_mutex);
+		work_queue.push_back(msg);
+		sem_post(&work_queue_sem);
+		this->heartbeat.queue_length = work_queue.size();
+	}
+}
+
+void PipelineNode::handle_sigterm() {
+	thread_exit = true;
+	sem_post(&work_queue_sem);
+
+	work_thread.join();
+	rclcpp::shutdown();
+}
+
+void PipelineNode::handle_sigterm(int) {
+	dynamic_cast<PipelineNode*>(PipelineNode::get_instance())->handle_sigterm();
 }
 
 }
