@@ -36,6 +36,12 @@ protected:
                 uint32_t index
         );
 
+	// The cached time of the previous capture
+	// It's the subclass's job to set this, preferably using cache_current_time()
+	long cached_capture_time;
+
+	// Cache the current time
+	void cache_current_time();
 private:
 	// A thread on which all the computations will run
 	std::thread work_thread;

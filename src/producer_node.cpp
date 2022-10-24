@@ -44,12 +44,14 @@ void ProducerNode::publish_sensor_data(
         stream << metadata;
         sd.metadata = stream.str();
 
-        {
-                using namespace std::chrono;
-                sd.collected_at = duration_cast<milliseconds>(system_clock::now().time_since_epoch()).count();
-        }
+	sd.collected_at = cached_capture_time;
 
         sensor_data_publisher->publish(sd);
+}
+
+void ProducerNode::cache_current_time() {
+	using namespace std::chrono;
+	cached_capture_time = duration_cast<milliseconds>(system_clock::now().time_since_epoch()).count();
 }
 
 void ProducerNode::work_function() {
