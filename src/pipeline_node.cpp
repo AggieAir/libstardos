@@ -1,3 +1,4 @@
+#include <exception>
 #include <functional>
 #include <filesystem>
 
@@ -66,14 +67,26 @@ void PipelineNode::work_function() {
 		{
 			using namespace std::chrono;
 
-			auto before_time = system_clock::now().time_since_epoch();
-			process(data);
-			auto after_time = system_clock::now().time_since_epoch();
+			try {
+				auto before_time = system_clock::now().time_since_epoch();
+				process(data);
+				auto after_time = system_clock::now().time_since_epoch();
 
-			long performance = duration_cast<milliseconds>(after_time - before_time).count();
+				long performance = duration_cast<milliseconds>(after_time - before_time).count();
 
-			std::lock_guard lock(state_mutex);
-			this->heartbeat.performance = performance;
+				std::lock_guard lock(state_mutex);
+				this->heartbeat.performance = performance;
+			} catch (std::exception& e) {
+				RCLCPP_ERROR(
+					this->get_logger(),
+					"Error while processing request %d: '%s'",
+					data->index,
+					e.what()
+				);
+
+				std::lock_guard lock(state_mutex);
+				this->heartbeat.failures++;
+			}
 
 			std::lock_guard lock2(work_queue_mutex);
 			this->heartbeat.queue_length = work_queue.size();
