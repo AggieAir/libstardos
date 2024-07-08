@@ -12,6 +12,7 @@ using namespace std::placeholders;
 
 ProducerNode::ProducerNode():
         output_directory{std::string{"/opt/stardos/tmp"} + get_namespace()},
+	thread_exit(false),
 	work_thread(&ProducerNode::work_function, this)
 {
         sensor_data_publisher = this->create_publisher<SensorData>("data", 10);
@@ -56,6 +57,7 @@ void ProducerNode::cache_current_time() {
 
 void ProducerNode::work_function() {
 	std::unique_lock ulock(control_message_mutex);
+	RCLCPP_INFO(this->get_logger(), "Started work function");
 
 	while (true) {
 		cv.wait(ulock, [this]{
@@ -63,6 +65,7 @@ void ProducerNode::work_function() {
 		});
 
 		if (thread_exit) {
+			RCLCPP_INFO(this->get_logger(), "Exiting work thread");
 			return;
 		}
 
@@ -103,6 +106,7 @@ void ProducerNode::capture_request(Control::SharedPtr msg) {
 }
 
 void ProducerNode::handle_sigterm() {
+	RCLCPP_INFO(this->get_logger(), "Shutting down.");
 	thread_exit = true;
 	cv.notify_one();
 
