@@ -89,7 +89,7 @@ void PipelineNode::work_function() {
 			}
 
 			std::lock_guard lock2(work_queue_mutex);
-			this->heartbeat.queue_length = work_queue.size();
+			this->heartbeat.queue_length = std::min(work_queue.size(), static_cast<size_t>(255));
 		}
 
 		RCLCPP_INFO(this->get_logger(), "Finished processing");
